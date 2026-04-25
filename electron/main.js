@@ -18,9 +18,9 @@ let pear = null
 const appName = productName ?? name
 
 const cmd = command(
-  appName,
-  flag('--storage <dir>', 'pass custom storage to pear-runtime'),
-  flag('--no-updates', 'start without OTA updates')
+ appName,
+ flag('--storage <dir>', 'pass custom storage to pear-runtime'),
+ flag('--no-updates', 'start without OTA updates')
 )
 
 cmd.parse(app.isPackaged ? process.argv.slice(1) : process.argv.slice(2))
@@ -199,34 +199,45 @@ app.on('open-url', (evt, url) => {
   handleDeepLink(url)
 })
 
-const lock = app.requestSingleInstanceLock()
-
-if (!lock) {
-  app.quit()
-} else {
-  app.on('second-instance', (evt, args) => {
-    const url = args.find((arg) => arg.startsWith(protocol + '://'))
-    if (url) handleDeepLink(url)
+function startElectronApp() {
+ app.whenReady().then(() => {
+  createWindow().catch((err) => {
+   console.error('Failed to create window:', err)
+   app.quit()
   })
 
-  app.whenReady().then(() => {
+  app.on('activate', () => {
+   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow().catch((err) => {
-      console.error('Failed to create window:', err)
-      app.quit()
+     console.error('Failed to create window:', err)
     })
+   }
+  })
+ })
 
-    app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow().catch((err) => {
-          console.error('Failed to create window:', err)
-        })
-      }
-    })
+ app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+   app.quit()
+  }
+ })
+}
+
+const allowMultiInstance = process.argv.includes('--multi-instance')
+
+if (allowMultiInstance) {
+ startElectronApp()
+} else {
+ const lock = app.requestSingleInstanceLock()
+
+ if (!lock) {
+  app.quit()
+ } else {
+  app.on('second-instance', (evt, args) => {
+   const url = args.find((arg) => arg.startsWith(protocol + '://'))
+
+   if (url) handleDeepLink(url)
   })
 
-  app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') {
-      app.quit()
-    }
-  })
+  startElectronApp()
+ }
 }

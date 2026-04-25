@@ -1,48 +1,281 @@
 <!doctype html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Hello Pear</title>
-    <style>
-      body {
-        font-family:
-          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        margin: 0;
-        background: linear-gradient(135deg, #21c437 0%, #0e4f15 100%);
-        color: white;
-      }
-      h1 {
-        font-size: 48px;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      #update-btn {
-        display: none;
-        margin-top: 20px;
-        padding: 12px 24px;
-        font-size: 18px;
-        border: 2px solid white;
-        border-radius: 8px;
-        background: green;
-        color: white;
-        cursor: pointer;
-      }
-      #update-btn:hover {
-        background: greenyellow;
-      }
-      .container {
-        text-align: center;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1 id="v">v</h1>
-      <button id="update-btn">Apply update</button>
+ <head>
+  <meta charset="UTF-8" />
+  <title>Pear P2P Auctions</title>
+
+  <style>
+   * {
+    box-sizing: border-box;
+   }
+
+   body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    background: #101418;
+    color: #f4f4f4;
+   }
+
+   header {
+    padding: 24px;
+    border-bottom: 1px solid #29313a;
+    background: #151b22;
+   }
+
+   h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+   }
+
+   .subtitle {
+    color: #9aa6b2;
+    margin: 0;
+   }
+
+   main {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    padding: 20px;
+   }
+
+   .card {
+    background: #151b22;
+    border: 1px solid #29313a;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+   }
+
+   .card h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+   }
+
+   label {
+    display: block;
+    margin: 10px 0 6px;
+    color: #c9d1d9;
+    font-size: 14px;
+   }
+
+   input,
+   textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #35414d;
+    background: #0d1117;
+    color: white;
+    font-size: 14px;
+   }
+
+   textarea {
+    resize: vertical;
+    min-height: 70px;
+   }
+
+   button {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #2ea043;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+   }
+
+   button.secondary {
+    background: #30363d;
+   }
+
+   button.danger {
+    background: #da3633;
+   }
+
+   button:hover {
+    filter: brightness(1.1);
+   }
+
+   .status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+   }
+
+   .stat {
+    background: #0d1117;
+    border: 1px solid #29313a;
+    border-radius: 12px;
+    padding: 14px;
+   }
+
+   .stat span {
+    display: block;
+    color: #9aa6b2;
+    font-size: 13px;
+    margin-bottom: 6px;
+   }
+
+   .stat strong {
+    font-size: 18px;
+   }
+
+   code {
+    display: block;
+    word-break: break-all;
+    background: #0d1117;
+    border: 1px solid #29313a;
+    padding: 10px;
+    border-radius: 8px;
+    color: #79c0ff;
+   }
+
+   .auction-title {
+    font-size: 24px;
+    margin: 0 0 8px;
+   }
+
+   .muted {
+    color: #9aa6b2;
+   }
+
+   ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+   }
+
+   li {
+    background: #0d1117;
+    border: 1px solid #29313a;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+   }
+
+   #logs {
+    height: 220px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 13px;
+    background: #0d1117;
+    border-radius: 10px;
+    border: 1px solid #29313a;
+    padding: 10px;
+   }
+
+   .log-line {
+    margin-bottom: 6px;
+    color: #c9d1d9;
+   }
+
+   .error {
+    color: #ff7b72;
+   }
+
+   @media (max-width: 900px) {
+    main {
+     grid-template-columns: 1fr;
+    }
+   }
+  </style>
+ </head>
+
+ <body>
+  <header>
+   <h1>Pear P2P Auctions</h1>
+   <p class="subtitle">Demo inicial de subastas P2P sin servidor central</p>
+  </header>
+
+  <main>
+   <section>
+    <div class="card">
+     <h2>1. Sala P2P</h2>
+
+     <button id="create-room">Crear sala</button>
+
+     <label for="room-code-input">Código de sala</label>
+     <input id="room-code-input" placeholder="Pega aquí el código de otro peer" />
+
+     <button id="join-room" class="secondary">Unirme a sala</button>
+
+     <p class="muted">Código actual:</p>
+     <code id="room-code">Sin sala</code>
     </div>
-    <script type="module" src="app.js"></script>
-  </body>
+
+    <div class="card">
+     <h2>2. Crear subasta</h2>
+
+     <label for="auction-title">Título</label>
+     <input id="auction-title" value="Teclado mecánico" />
+
+     <label for="auction-description">Descripción</label>
+     <textarea id="auction-description">Teclado mecánico en buen estado</textarea>
+
+     <label for="starting-price">Precio inicial</label>
+     <input id="starting-price" type="number" value="50" />
+
+     <label for="min-increment">Incremento mínimo</label>
+     <input id="min-increment" type="number" value="5" />
+
+     <button id="create-auction">Crear subasta</button>
+    </div>
+
+    <div class="card">
+     <h2>3. Pujar</h2>
+
+     <label for="bid-amount">Cantidad</label>
+     <input id="bid-amount" type="number" value="60" />
+
+     <button id="place-bid">Enviar puja</button>
+     <button id="close-auction" class="danger">Cerrar subasta</button>
+    </div>
+   </section>
+
+   <section>
+    <div class="card">
+     <h2>Estado P2P</h2>
+
+     <div class="status-grid">
+      <div class="stat">
+       <span>Mi peer</span>
+       <strong id="peer-id">...</strong>
+      </div>
+
+      <div class="stat">
+       <span>Peers conectados</span>
+       <strong id="peers">0</strong>
+      </div>
+
+      <div class="stat">
+       <span>Puja ganadora</span>
+       <strong id="highest-bid">0</strong>
+      </div>
+     </div>
+    </div>
+
+    <div class="card">
+     <h2>Subasta actual</h2>
+
+     <div id="auction-view">
+      <p class="muted">Todavía no hay subasta activa.</p>
+     </div>
+    </div>
+
+    <div class="card">
+     <h2>Historial de pujas</h2>
+     <ul id="bids-list"></ul>
+    </div>
+
+    <div class="card">
+     <h2>Logs</h2>
+     <div id="logs"></div>
+    </div>
+   </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+ </body>
 </html>
